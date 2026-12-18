@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: diodeguard-backend
+    runtime: python
+    rootDir: diodeguard-backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: DATABASE_URL
+        value: sqlite:///./diodeguard.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INGEST_API_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://diodeguard.vercel.app,http://localhost:5173
+      - key: MODEL_DIR
+        value: ml_models
+      - key: ENABLE_SIMULATOR
+        value: "false"

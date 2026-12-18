@@ -21,6 +21,7 @@ build/
 # Data and models
 datasets/raw/
 datasets/processed/
+datasets/*.zip
 data/*.pcap
 models/saved/*.joblib
 models/saved/*.parquet
@@ -40,4 +41,5 @@ Thumbs.db
 .env
 .env.local
 !.env.example
+diodeguard-env.zip*
 

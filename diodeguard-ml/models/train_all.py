@@ -162,7 +162,10 @@ def train_exfil():
     print("\n[6/6] Training Data Exfiltration — Isolation Forest")
     X, y = load_data("exfil", EXFIL_FEATURES)
     X_benign = X[y == 0]
-    iso = IsolationForest(n_estimators=200, contamination=0.05, n_jobs=-1, random_state=42)
+    iso = Pipeline([
+        ("scaler", StandardScaler()),
+        ("iso", IsolationForest(n_estimators=200, contamination=0.15, n_jobs=-1, random_state=42)),
+    ])
     iso.fit(X_benign)
     preds = iso.predict(X)
     y_pred_binary = (preds == -1).astype(int)
