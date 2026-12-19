@@ -115,10 +115,10 @@ MODEL_SPECS = [
         "id": "recon",
         "threat_type": "Reconnaissance",
         "name": "Reconnaissance & Port-Scan Engine",
-        "algorithm": "Isolation Forest (CICIDS2017 PortScan)",
-        "kind": "unsupervised",
+        "algorithm": "Random Forest Classifier (CICIDS2017 PortScan)",
+        "kind": "supervised",
         "features": RECON_FEATURES,
-        "description": "Unsupervised anomaly detector trained on benign traffic to flag port sweeps.",
+        "description": "Trained on CICIDS2017 PortScan flows using SYN-no-ACK ratio, RST ratio, and scan rate.",
     },
     {
         "id": "exfil",

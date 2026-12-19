@@ -6,6 +6,11 @@ import {
   Gauge,
   Bell,
   Clock,
+  ArrowRight,
+  Lock,
+  Radio,
+  Cpu,
+  Terminal,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -33,6 +38,22 @@ const SEVERITY_COLORS = {
   High: '#F97316',
   Critical: '#EF4444',
 };
+
+function CustomTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-xl px-3 py-2 shadow-lg text-xs">
+      {label && (
+        <p className="font-medium text-slate-500 dark:text-slate-400 mb-1">{label}</p>
+      )}
+      {payload.map((entry, idx) => (
+        <p key={idx} className="font-semibold text-slate-900 dark:text-white">
+          {entry.name}: {entry.value}
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export default function DashboardPage({ latestEvent }) {
   const [summary, setSummary] = useState(null);
@@ -141,14 +162,60 @@ export default function DashboardPage({ latestEvent }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-          Threat Intelligence Overview
-        </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Real-time passive monitoring across the unidirectional data diode link
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            Threat Intelligence Overview
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Real-time passive monitoring across the unidirectional data diode link
+          </p>
+        </div>
       </div>
+
+      {/* Unidirectional Data Diode Link Topology */}
+      <div className="bg-white dark:bg-navy-800 border border-slate-200/80 dark:border-navy-700 rounded-2xl p-4 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-900 font-medium text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-navy-700">
+              Source Network (Untrusted)
+            </span>
+            <ArrowRight className="w-4 h-4 text-indigo-500 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60">
+              <Lock className="w-3.5 h-3.5" />
+              Data Diode (1-Way RX Only)
+            </span>
+            <ArrowRight className="w-4 h-4 text-indigo-500 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-900 font-medium text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-navy-700">
+              <Radio className="w-3.5 h-3.5 text-sky-500" />
+              Live Capture Agent
+            </span>
+            <ArrowRight className="w-4 h-4 text-indigo-500 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-900 font-medium text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-navy-700">
+              <Cpu className="w-3.5 h-3.5 text-indigo-500" />
+              6-Model AI Engine
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 self-start lg:self-auto px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Zero Return Path
+          </span>
+        </div>
+      </div>
+
+      {!loading && summary?.total_flows === 0 && (
+        <div className="bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-800/60 rounded-2xl p-4 flex items-start gap-3 text-xs">
+          <Terminal className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-semibold text-slate-900 dark:text-white">
+              Waiting for live network telemetry (0 flows ingested yet)
+            </p>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">
+              Run <code className="px-1.5 py-0.5 rounded bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 font-mono">python live_agent.py</code> as Administrator on your capture machine to stream real packets into DiodeGuard.
+            </p>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-sm text-rose-700 dark:text-rose-300">
@@ -216,13 +283,7 @@ export default function DashboardPage({ latestEvent }) {
                   <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.18} />
                   <XAxis dataKey="time" tick={{ fontSize: 11, fill: '#64748b' }} />
                   <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: '12px',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '12px',
-                    }}
-                  />
+                  <Tooltip content={<CustomTooltip />} />
                   <Line
                     type="monotone"
                     dataKey="fps"
@@ -268,7 +329,7 @@ export default function DashboardPage({ latestEvent }) {
                           />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip content={<CustomTooltip />} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -302,8 +363,8 @@ export default function DashboardPage({ latestEvent }) {
                     <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.18} />
                     <XAxis dataKey="severity" tick={{ fontSize: 11, fill: '#64748b' }} />
                     <YAxis tick={{ fontSize: 11, fill: '#64748b' }} allowDecimals={false} />
-                    <Tooltip />
-                    <Bar dataKey="count" radius={[8, 8, 0, 0]}>
+                    <Tooltip content={<CustomTooltip />} />
+                    <Bar dataKey="count" name="Alerts" radius={[8, 8, 0, 0]}>
                       {severityBarData.map((item) => (
                         <Cell
                           key={item.severity}

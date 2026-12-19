@@ -134,24 +134,18 @@ def train_encrypted_malware():
 
 
 # ---------------------------------------------------------------------------
-# Model 5 — Reconnaissance / Port Scanning (Isolation Forest, unsupervised)
+# Model 5 — Reconnaissance / Port Scanning (Random Forest, supervised)
 # ---------------------------------------------------------------------------
 
 def train_recon():
-    print("\n[5/6] Training Recon/Port-Scan — Isolation Forest")
+    print("\n[5/6] Training Recon/Port-Scan — Random Forest")
     X, y = load_data("recon", RECON_FEATURES)
-    # Train on benign-only (unsupervised)
-    X_benign = X[y == 0]
-    iso = IsolationForest(n_estimators=200, contamination=0.05, n_jobs=-1, random_state=42)
-    iso.fit(X_benign)
-    # Evaluate on full set: Isolation Forest returns -1 (anomaly) or 1 (normal)
-    preds = iso.predict(X)
-    y_pred_binary = (preds == -1).astype(int)
-    p, r, f1, _ = precision_recall_fscore_support(y, y_pred_binary, average="binary")
-    print(f"  Precision={p:.3f}  Recall={r:.3f}  F1={f1:.3f}")
-    REPORT["recon"] = {"precision": round(p, 4), "recall": round(r, 4), "f1": round(f1, 4)}
-    save_model(iso, "recon")
-    return iso
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
+    clf = RandomForestClassifier(n_estimators=200, max_depth=12, n_jobs=-1, random_state=42)
+    clf.fit(X_train, y_train)
+    evaluate_supervised(clf, X_test, y_test, "recon")
+    save_model(clf, "recon")
+    return clf
 
 
 # ---------------------------------------------------------------------------
