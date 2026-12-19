@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { api } from '../api/client';
+import { api, formatLocalTime } from '../api/client';
 import SeverityBadge from '../components/SeverityBadge';
 import { TableSkeleton } from '../components/Skeleton';
 
@@ -161,7 +161,7 @@ export default function FlowsPage() {
                 {data.items.map((f) => (
                   <tr key={f.id} className="hover:bg-slate-50/70 dark:hover:bg-navy-900/40">
                     <td className="px-5 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      {new Date(f.timestamp).toLocaleTimeString([], { hour12: false })}
+                      {formatLocalTime(f.timestamp, true)}
                     </td>
                     <td className="px-5 py-3 font-mono text-xs text-slate-700 dark:text-slate-200">
                       {f.source_ip} → {f.destination_ip}:{f.destination_port}

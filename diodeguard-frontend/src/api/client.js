@@ -58,6 +58,22 @@ async function request(path, options = {}) {
   return res.json();
 }
 
+export function formatLocalTime(ts, withSeconds = true) {
+  if (!ts) return '—';
+  let normalized = String(ts);
+  if (!/[zZ]$|[+-]\d{2}:\d{2}$/.test(normalized)) {
+    normalized += 'Z';
+  }
+  const d = new Date(normalized);
+  if (Number.isNaN(d.getTime())) return String(ts);
+  return d.toLocaleTimeString([], {
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    ...(withSeconds ? { second: '2-digit' } : {}),
+  });
+}
+
 export const api = {
   login: (username, password) =>
     request('/auth/login', {

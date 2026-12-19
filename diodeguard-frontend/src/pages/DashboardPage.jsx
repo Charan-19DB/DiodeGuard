@@ -26,7 +26,7 @@ import {
   BarChart,
   Bar,
 } from 'recharts';
-import { api } from '../api/client';
+import { api, formatLocalTime } from '../api/client';
 import StatCard from '../components/StatCard';
 import SeverityBadge from '../components/SeverityBadge';
 import { CardSkeleton } from '../components/Skeleton';
@@ -104,11 +104,7 @@ export default function DashboardPage({ latestEvent }) {
     }
 
     if (latestEvent.type === 'flow_event' && latestEvent.flow) {
-      const timeLabel = new Date(latestEvent.flow.timestamp).toLocaleTimeString([], {
-        hour12: false,
-        minute: '2-digit',
-        second: '2-digit',
-      });
+      const timeLabel = formatLocalTime(latestEvent.flow.timestamp, true);
       setLiveRates((prev) => {
         const next = [
           ...prev,
@@ -155,11 +151,7 @@ export default function DashboardPage({ latestEvent }) {
     liveRates.length >= 4
       ? liveRates
       : timeseries.map((pt) => ({
-          time: new Date(pt.bucket).toLocaleTimeString([], {
-            hour12: false,
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
+          time: formatLocalTime(pt.bucket, false),
           fps: Number((pt.flows / 60).toFixed(2)),
           alerts: pt.alerts,
         }));
@@ -418,12 +410,7 @@ export default function DashboardPage({ latestEvent }) {
                     <span className="font-mono">{alert.source_ip}</span>
                     <span className="inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" />
-                      {new Date(alert.timestamp).toLocaleTimeString([], {
-                        hour12: false,
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
-                      })}
+                      {formatLocalTime(alert.timestamp, true)}
                     </span>
                   </div>
                 </div>

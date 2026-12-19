@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Search, CheckCircle2, ShieldCheck } from 'lucide-react';
-import { api } from '../api/client';
+import { api, formatLocalTime } from '../api/client';
 import SeverityBadge from '../components/SeverityBadge';
 import AlertDetailDrawer from '../components/AlertDetailDrawer';
 import { TableSkeleton } from '../components/Skeleton';
@@ -181,7 +181,7 @@ export default function AlertsPage({ latestEvent }) {
                     className="cursor-pointer hover:bg-slate-50/80 dark:hover:bg-navy-900/50 transition"
                   >
                     <td className="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      {new Date(a.timestamp).toLocaleTimeString([], { hour12: false })}
+                      {formatLocalTime(a.timestamp, true)}
                     </td>
                     <td className="px-5 py-3.5 font-medium text-slate-900 dark:text-white">
                       {a.threat_type}

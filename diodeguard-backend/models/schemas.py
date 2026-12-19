@@ -1,6 +1,12 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+
+def _ensure_utc(v: Optional[datetime]) -> Optional[datetime]:
+    if isinstance(v, datetime) and v.tzinfo is None:
+        return v.replace(tzinfo=timezone.utc)
+    return v
 
 
 class LoginRequest(BaseModel):
@@ -67,6 +73,11 @@ class FlowOut(BaseModel):
     beaconing_flagged: bool
     detection_latency_ms: float
 
+    @field_validator("timestamp", mode="after")
+    @classmethod
+    def _tz_timestamp(cls, v: datetime) -> datetime:
+        return _ensure_utc(v) or v
+
     model_config = {"from_attributes": True}
 
 
@@ -98,6 +109,11 @@ class AlertOut(BaseModel):
     acknowledged_by: Optional[str] = None
     updated_at: Optional[datetime] = None
     flow: Optional[FlowOut] = None
+
+    @field_validator("timestamp", "updated_at", mode="after")
+    @classmethod
+    def _tz_alert_dates(cls, v: Optional[datetime]) -> Optional[datetime]:
+        return _ensure_utc(v)
 
     model_config = {"from_attributes": True}
 
