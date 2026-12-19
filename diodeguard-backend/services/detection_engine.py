@@ -124,10 +124,10 @@ MODEL_SPECS = [
         "id": "exfil",
         "threat_type": "Data Exfiltration",
         "name": "Covert Data Exfiltration Detector",
-        "algorithm": "StandardScaler + Isolation Forest (UNSW-NB15)",
-        "kind": "unsupervised",
+        "algorithm": "Random Forest Classifier (UNSW-NB15)",
+        "kind": "supervised",
         "features": EXFIL_FEATURES,
-        "description": "Unsupervised anomaly detector trained on UNSW-NB15 normal traffic for outbound leaks.",
+        "description": "Trained on UNSW-NB15 flows to detect anomalous upload ratios and high-entropy transfers.",
     },
 ]
 

@@ -149,25 +149,18 @@ def train_recon():
 
 
 # ---------------------------------------------------------------------------
-# Model 6 — Data Exfiltration (Isolation Forest, unsupervised)
+# Model 6 — Data Exfiltration (Random Forest, supervised)
 # ---------------------------------------------------------------------------
 
 def train_exfil():
-    print("\n[6/6] Training Data Exfiltration — Isolation Forest")
+    print("\n[6/6] Training Data Exfiltration — Random Forest")
     X, y = load_data("exfil", EXFIL_FEATURES)
-    X_benign = X[y == 0]
-    iso = Pipeline([
-        ("scaler", StandardScaler()),
-        ("iso", IsolationForest(n_estimators=200, contamination=0.15, n_jobs=-1, random_state=42)),
-    ])
-    iso.fit(X_benign)
-    preds = iso.predict(X)
-    y_pred_binary = (preds == -1).astype(int)
-    p, r, f1, _ = precision_recall_fscore_support(y, y_pred_binary, average="binary")
-    print(f"  Precision={p:.3f}  Recall={r:.3f}  F1={f1:.3f}")
-    REPORT["exfil"] = {"precision": round(p, 4), "recall": round(r, 4), "f1": round(f1, 4)}
-    save_model(iso, "exfil")
-    return iso
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
+    clf = RandomForestClassifier(n_estimators=200, max_depth=12, n_jobs=-1, random_state=42)
+    clf.fit(X_train, y_train)
+    evaluate_supervised(clf, X_test, y_test, "exfil")
+    save_model(clf, "exfil")
+    return clf
 
 
 # ---------------------------------------------------------------------------

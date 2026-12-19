@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Search, CheckCircle2, ShieldCheck, Download } from 'lucide-react';
 import { api, formatLocalTime } from '../api/client';
 import SeverityBadge from '../components/SeverityBadge';
 import AlertDetailDrawer from '../components/AlertDetailDrawer';
@@ -141,6 +141,40 @@ export default function AlertsPage({ latestEvent }) {
           className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white text-sm font-medium hover:opacity-95 transition"
         >
           Apply
+        </button>
+
+        <button
+          onClick={() => {
+            if (!alerts.length) return;
+            const headers = ['ID', 'Timestamp', 'Threat Type', 'Severity', 'Status', 'Source IP', 'Destination IP', 'Destination Port', 'Protocol', 'Confidence', 'Model', 'Summary'];
+            const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = alerts.map((a) => [
+              a.id,
+              a.timestamp,
+              a.threat_type,
+              a.severity,
+              a.status,
+              a.source_ip,
+              a.destination_ip,
+              a.destination_port,
+              a.protocol,
+              `${(a.confidence * 100).toFixed(1)}%`,
+              a.model_name,
+              a.summary,
+            ].map(escape).join(','));
+            const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'diodeguard-alerts.csv';
+            link.click();
+            URL.revokeObjectURL(url);
+          }}
+          disabled={!alerts.length}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-slate-700 dark:text-slate-200 text-sm font-medium hover:bg-slate-100 dark:hover:bg-navy-700 transition disabled:opacity-40"
+        >
+          <Download className="w-4 h-4" />
+          Export CSV
         </button>
       </div>
 
