@@ -309,8 +309,11 @@ class RealMLDetectionEngine:
             # Only run DGA model when DNS domain telemetry is present
             if mid == "dga" and feature_row["domain_length"] == 0:
                 continue
-            # Only run Encrypted Malware model on TLS ports
-            if mid == "encrypted_malware" and int(flow.get("destination_port", 0)) not in (443, 8443):
+            # Only run Encrypted Malware model on TLS ports with genuine TLS/entropy indicators
+            if mid == "encrypted_malware" and (
+                int(flow.get("destination_port", 0)) not in (443, 8443)
+                or (feature_row["ja3_known_bad"] == 0 and feature_row["sni_entropy"] < 4.2)
+            ):
                 continue
 
             X = pd.DataFrame([{col: feature_row[col] for col in spec["features"]}])
