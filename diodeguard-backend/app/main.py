@@ -77,7 +77,7 @@ async def websocket_alerts(websocket: WebSocket) -> None:
         ws_manager.disconnect(websocket)
 
 
-@app.get("/health", tags=["Health"])
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["Health"])
 def health_check() -> dict:
     return {
         "status": "healthy",
