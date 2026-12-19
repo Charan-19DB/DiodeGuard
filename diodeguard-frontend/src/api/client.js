@@ -38,7 +38,7 @@ async function request(path, options = {}) {
   try {
     res = await fetch(`${API_URL}${path}`, { ...options, headers });
   } catch {
-    throw new Error('Unable to reach the DiodeGuard backend. Ensure FastAPI is running on port 8000.');
+    throw new Error(`Unable to reach DiodeGuard backend at ${API_URL}. Ensure the backend is awake and CORS_ORIGINS allows this domain.`);
   }
 
   if (res.status === 401) {
