@@ -75,17 +75,17 @@ def get_timeseries(
     for (ts,) in flows:
         if ts.tzinfo is None:
             ts = ts.replace(tzinfo=timezone.utc)
-        flow_buckets[ts.strftime("%H:%M")] += 1
+        flow_buckets[ts.replace(second=0, microsecond=0).isoformat()] += 1
 
     for (ts,) in alerts:
         if ts.tzinfo is None:
             ts = ts.replace(tzinfo=timezone.utc)
-        alert_buckets[ts.strftime("%H:%M")] += 1
+        alert_buckets[ts.replace(second=0, microsecond=0).isoformat()] += 1
 
     series: List[TimeseriesPointOut] = []
     for i in range(minutes):
         bucket_dt = start + timedelta(minutes=i)
-        key = bucket_dt.strftime("%H:%M")
+        key = bucket_dt.isoformat()
         series.append(
             TimeseriesPointOut(
                 bucket=key,

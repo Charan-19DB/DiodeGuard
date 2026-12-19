@@ -155,7 +155,11 @@ export default function DashboardPage({ latestEvent }) {
     liveRates.length >= 4
       ? liveRates
       : timeseries.map((pt) => ({
-          time: pt.bucket,
+          time: new Date(pt.bucket).toLocaleTimeString([], {
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
           fps: Number((pt.flows / 60).toFixed(2)),
           alerts: pt.alerts,
         }));
