@@ -2,9 +2,31 @@
 
 **AI-Based Detection of Cyber Threats in Unidirectional (Data Diode) IP Traffic**
 
-DiodeGuard is a full-stack cybersecurity monitoring dashboard built with **FastAPI + SQLite** on the backend and **React (Vite) + Tailwind CSS + Recharts** on the frontend. It simulates live unidirectional IP flows, tracks 60-second per-source-IP sliding-window telemetry (Shannon port entropy & beaconing CV), scores traffic across six AI threat models, and streams live alerts to the dashboard via WebSockets.
+DiodeGuard is a real-time cybersecurity monitoring platform built with **FastAPI + PostgreSQL/SQLite** on the backend and **React (Vite) + Tailwind CSS + Recharts** on the frontend. It captures live one-way IP traffic via a passive network agent (`live_agent.py`), computes 60-second per-source-IP sliding-window telemetry (Shannon port entropy & beaconing regularity $CV = \sigma/\mu$), scores flows across **six trained scikit-learn ML models**, and streams live alerts to the SOC dashboard over WebSockets.
 
-> **Read-Only Toward Source Network:** DiodeGuard operates strictly inside a passive monitoring enclave. No endpoint or background task ever sends packets, probes, or acknowledgments back to the monitored source network.
+> **Read-Only Toward Source Network:** DiodeGuard operates strictly inside a passive monitoring enclave. No endpoint, WebSocket handler, or background service ever transmits packets, probes, or acknowledgments back to the monitored source network.
+
+---
+
+## Architecture & Tech Stack
+
+- **Backend (`diodeguard-backend/`):** Python 3.11+, FastAPI, SQLAlchemy, PostgreSQL (`psycopg` / Neon) or SQLite, JWT + RBAC (`admin` / `analyst`), WebSockets (`/ws/alerts`), `scikit-learn==1.7.2`, `joblib`, `pandas`, `numpy`.
+- **Frontend (`diodeguard-frontend/`):** React 18, Vite, Tailwind CSS (light & deep-navy dark theme), Recharts, `lucide-react`, React Router, CSV alert export.
+- **ML Pipeline (`diodeguard-ml/`):** Training & dataset preparation scripts for 6 threat models (`DDoS`, `Botnet C2`, `DGA`, `Encrypted Malware`, `Reconnaissance`, `Data Exfiltration`) with SHA-256 integrity verification (`*_hash.txt`) and `eval_report.json`.
+- **Live Capture (`diodeguard-backend/live_agent.py`):** Scapy + Npcap/libpcap packet capture agent streaming real flow telemetry to `POST /flows/ingest`.
+
+---
+
+## Detection Models
+
+| Model | Algorithm | Benchmark Dataset | F1-Score |
+| :--- | :--- | :--- | :---: |
+| **DDoS** | Random Forest Classifier | CICIDS2017 DDoS | **0.9989** |
+| **Botnet C2** | Random Forest + 60s Window | CICIDS2017 Botnet | **0.9714** |
+| **DGA** | Lexical Random Forest | DGA Domains Dataset | **0.8714** |
+| **Encrypted Malware** | Random Forest + JA3/TLS | Malware Detection Dataset | **1.0000** |
+| **Reconnaissance** | Random Forest Classifier | CICIDS2017 PortScan | **0.9988** |
+| **Data Exfiltration** | Random Forest Classifier | UNSW-NB15 | **0.9264** |
 
 ---
 
@@ -13,26 +35,31 @@ DiodeGuard is a full-stack cybersecurity monitoring dashboard built with **FastA
 ```text
 DiodeGuard/
 ├── diodeguard-backend/
-│   ├── app/          # config, database, security (JWT/RBAC), seed, FastAPI main
-│   ├── models/       # SQLAlchemy ORM models & Pydantic schemas
-│   ├── routes/       # auth, flows, alerts, stats, models, simulator
-│   ├── services/     # 60s sliding window, 6-model detection engine, WebSocket manager
-│   ├── simulator/    # background 1-way flow simulator (every 1-2s)
+│   ├── app/             # config, database, security (JWT/RBAC), seed, FastAPI main
+│   ├── ml_models/       # 6 trained .joblib models, SHA-256 hashes, eval_report.json
+│   ├── models/          # SQLAlchemy ORM models & Pydantic schemas
+│   ├── routes/          # auth, flows (+ /flows/ingest), alerts, stats, models
+│   ├── services/        # 60s sliding window, real ML engine, WebSocket manager
+│   ├── live_agent.py    # real-time Scapy/Npcap packet capture collector
 │   └── requirements.txt
 ├── diodeguard-frontend/
 │   ├── src/
-│   │   ├── api/      # REST client & auth helpers
-│   │   ├── components/
-│   │   ├── hooks/    # WebSocket & theme hooks
-│   │   └── pages/    # Login, Dashboard, Alerts, Flows, Models, Simulator
+│   │   ├── api/         # REST client & local-timezone formatters
+│   │   ├── components/  # Layout, StatCard, SeverityBadge, AlertDetailDrawer
+│   │   ├── hooks/       # WebSocket & theme hooks
+│   │   └── pages/       # Login, Dashboard, Alerts (with CSV export), Flows, Models
+│   ├── vercel.json
 │   └── package.json
+├── diodeguard-ml/       # dataset preparation & model training scripts
+├── render.yaml          # Render backend deployment config
 └── README.md
 ```
 
 ---
 
-## 1. Install & Run the Backend
+## Local Development Setup
 
+### 1. Backend
 ```powershell
 cd diodeguard-backend
 python -m venv .venv
@@ -40,26 +67,32 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
+- **API & Swagger Docs:** `http://127.0.0.1:8000/docs`
+- **Default Accounts:** `admin` / `admin123` and `analyst` / `analyst123`
 
-*(On macOS/Linux, activate the virtual environment with `source .venv/bin/activate`.)*
-
-- **API & Swagger Docs:** `http://localhost:8000/docs`
-- **WebSocket Stream:** `ws://localhost:8000/ws/alerts`
-- **Seeded Demo Accounts:**
-  - **Admin:** `admin` / `admin123`
-  - **Analyst:** `analyst` / `analyst123`
-
----
-
-## 2. Install & Run the Frontend
-
-Open a second terminal:
-
+### 2. Frontend
 ```powershell
 cd diodeguard-frontend
 npm install
 npm run dev
 ```
+Open **`http://localhost:5173`**.
 
-Open **`http://localhost:5173`** in your browser and sign in with **`admin` / `admin123`**.  
-The dashboard immediately displays live, changing traffic, charts, and WebSocket alerts with no extra setup.
+### 3. Live Network Capture Agent (Real Traffic)
+Install **[Npcap](https://npcap.com/#download)** on Windows (check *"Install Npcap in WinPcap API-compatible Mode"*), then run in **Administrator PowerShell**:
+```powershell
+cd diodeguard-backend
+pip install scapy httpx python-dotenv
+$env:DIODEGUARD_BACKEND_URL="https://diodeguard-fnih.onrender.com"
+$env:INGEST_API_KEY="diodeguard-live-ingest-secret-2026"
+python live_agent.py
+```
+
+---
+
+## Cloud Deployment (Free Tier)
+
+- **Backend:** Deployed on **Render** (`Root Directory: diodeguard-backend`, `Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
+- **Database:** **Neon PostgreSQL** (`DATABASE_URL` set in Render Environment Variables).
+- **Frontend:** Deployed on **Vercel** (`Root Directory: diodeguard-frontend`, `VITE_API_URL` & `VITE_WS_URL` pointing to Render).
+- **Keep-Alive:** **UptimeRobot** HTTP(S) monitor pinging `/health` (`GET`/`HEAD`) every 5 minutes.
