@@ -210,12 +210,14 @@ To spin up all 7 microservices in a single command:
 docker compose up --build
 ```
 
-**Service Topology & Ports:**
-- **SOC Analyst Dashboard:** `http://localhost:5173`
-- **FastAPI Backend Documentation:** `http://localhost:8000/docs`
-- **PostgreSQL Database:** `localhost:5432` (Database: `diodeguard`, User: `diodeguard`)
-- **Apache Kafka Broker:** `localhost:9092`
-- **Redis Cache:** `localhost:6379`
+**Live Cloud Service Topology (Current Production Deployment):**
+- **SOC Analyst Dashboard (Vercel):** `https://<your-vercel-app>.vercel.app` *(local fallback: `http://localhost:5173`)*
+- **FastAPI Backend & Docs (Render):** `https://diodeguard-fnih.onrender.com/docs` *(local fallback: `http://localhost:8000/docs`)*
+- **WebSocket Alert Stream (Render):** `wss://diodeguard-fnih.onrender.com/ws/alerts`
+- **PostgreSQL Database (Neon):** `ep-still-bonus-binvdtaq-pooler.c-5.ap-southeast-1.aws.neon.tech` (Database: `neondb`)
+- **Live Traffic Ingestion:** `diodeguard-backend/live_agent.py` (Scapy + Npcap streaming via HTTPS `POST /flows/ingest`)
+- **60s Sliding-Window State:** Bounded in-memory tracker (`services/sliding_window.py`) inside FastAPI *(no external Kafka/Redis required)*
+- **Keep-Alive Monitor:** UptimeRobot (`GET`/`HEAD` on `https://diodeguard-fnih.onrender.com/health` every 5 min)
 
 ### 7.2 Standalone Development Commands
 
