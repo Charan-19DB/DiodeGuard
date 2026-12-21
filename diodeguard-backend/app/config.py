@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import List
+from typing import List, Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     ingest_api_key: str = "diodeguard-live-ingest-secret-2026"
     model_dir: str = "ml_models"
     enable_simulator: bool = False
+    alert_webhook_url: Optional[str] = None
     simulator_min_interval: float = 1.0
     simulator_max_interval: float = 2.0
 

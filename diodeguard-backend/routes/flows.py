@@ -1,7 +1,9 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 import math
 from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+import httpx
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -146,7 +148,26 @@ async def ingest_real_flow(
         }
     )
 
+    if alert_payload and settings.alert_webhook_url and alert_payload["severity"] in ("High", "Critical"):
+        asyncio.create_task(_send_webhook_notification(alert_payload))
+
     return {"flow_id": flow.id, "predicted_label": flow.predicted_label, "alert": alert_payload}
+
+
+async def _send_webhook_notification(alert_payload: dict) -> None:
+    """Non-blocking SIEM/SOAR webhook dispatch for High/Critical alerts."""
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            await client.post(
+                settings.alert_webhook_url,
+                json={
+                    "service": "DiodeGuard",
+                    "event": "threat_detected",
+                    "alert": alert_payload,
+                },
+            )
+    except Exception:
+        pass
 
 
 @router.get("", response_model=PaginatedFlowsOut)

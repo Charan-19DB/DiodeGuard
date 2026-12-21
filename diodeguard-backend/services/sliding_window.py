@@ -58,6 +58,15 @@ class SlidingWindowTracker:
         while dq and dq[0].recorded_at < cutoff:
             dq.popleft()
 
+        # Bound memory for 24/7 operation by pruning expired source IPs
+        if len(self._windows) > 5000:
+            stale_ips = [
+                ip for ip, samples in self._windows.items()
+                if not samples or samples[-1].recorded_at < cutoff
+            ]
+            for ip in stale_ips:
+                del self._windows[ip]
+
         ports = [s.destination_port for s in dq]
         iats = [s.inter_arrival_time for s in dq]
         port_entropy = self._shannon_entropy(ports)
