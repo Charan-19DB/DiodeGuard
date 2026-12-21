@@ -16,7 +16,7 @@ DiodeGuard is a real-time cybersecurity monitoring platform built with **FastAPI
 | **API Docs (Swagger)** | `https://diodeguard-fnih.onrender.com/docs` | Interactive OpenAPI docs |
 | **Health Endpoint** | `https://diodeguard-fnih.onrender.com/health` | Supports `GET` & `HEAD` (UptimeRobot) |
 | **WebSocket Stream** | `wss://diodeguard-fnih.onrender.com/ws/alerts` | Real-time alert & counter push |
-| **Frontend (Vercel)** | `https://<your-vercel-app>.vercel.app` | React + Tailwind SOC Dashboard |
+| **Frontend (Vercel)** | `https://diode-guard.vercel.app` | React + Tailwind SOC Dashboard |
 
 ---
 

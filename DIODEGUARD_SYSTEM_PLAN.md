@@ -211,7 +211,7 @@ docker compose up --build
 ```
 
 **Live Cloud Service Topology (Current Production Deployment):**
-- **SOC Analyst Dashboard (Vercel):** `https://<your-vercel-app>.vercel.app` *(local fallback: `http://localhost:5173`)*
+- **SOC Analyst Dashboard (Vercel):** `https://diode-guard.vercel.app` *(local fallback: `http://localhost:5173`)*
 - **FastAPI Backend & Docs (Render):** `https://diodeguard-fnih.onrender.com/docs` *(local fallback: `http://localhost:8000/docs`)*
 - **WebSocket Alert Stream (Render):** `wss://diodeguard-fnih.onrender.com/ws/alerts`
 - **PostgreSQL Database (Neon):** `ep-still-bonus-binvdtaq-pooler.c-5.ap-southeast-1.aws.neon.tech` (Database: `neondb`)

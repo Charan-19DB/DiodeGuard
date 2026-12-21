@@ -15,7 +15,7 @@ services:
       - key: INGEST_API_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://diodeguard.vercel.app,http://localhost:5173
+        value: https://diode-guard.vercel.app,http://localhost:5173
       - key: MODEL_DIR
         value: ml_models
       - key: ENABLE_SIMULATOR
