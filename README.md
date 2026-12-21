@@ -8,12 +8,26 @@ DiodeGuard is a real-time cybersecurity monitoring platform built with **FastAPI
 
 ---
 
-## Architecture & Tech Stack
+## Live Deployment URLs
+
+| Service | URL | Notes |
+| :--- | :--- | :--- |
+| **Backend API (Render)** | `https://diodeguard-fnih.onrender.com` | FastAPI + 6 verified ML models |
+| **API Docs (Swagger)** | `https://diodeguard-fnih.onrender.com/docs` | Interactive OpenAPI docs |
+| **Health Endpoint** | `https://diodeguard-fnih.onrender.com/health` | Supports `GET` & `HEAD` (UptimeRobot) |
+| **WebSocket Stream** | `wss://diodeguard-fnih.onrender.com/ws/alerts` | Real-time alert & counter push |
+| **Frontend (Vercel)** | `https://<your-vercel-app>.vercel.app` | React + Tailwind SOC Dashboard |
+
+---
+
+## Key Features & Architecture
 
 - **Backend (`diodeguard-backend/`):** Python 3.11+, FastAPI, SQLAlchemy, PostgreSQL (`psycopg` / Neon) or SQLite, JWT + RBAC (`admin` / `analyst`), WebSockets (`/ws/alerts`), `scikit-learn==1.7.2`, `joblib`, `pandas`, `numpy`.
-- **Frontend (`diodeguard-frontend/`):** React 18, Vite, Tailwind CSS (light & deep-navy dark theme), Recharts, `lucide-react`, React Router, CSV alert export.
-- **ML Pipeline (`diodeguard-ml/`):** Training & dataset preparation scripts for 6 threat models (`DDoS`, `Botnet C2`, `DGA`, `Encrypted Malware`, `Reconnaissance`, `Data Exfiltration`) with SHA-256 integrity verification (`*_hash.txt`) and `eval_report.json`.
+- **Bounded 60s Sliding Window:** In-memory per-source-IP tracker with automatic stale-IP pruning (>5,000 IPs) for 24/7 operation.
+- **SIEM / SOAR Webhook Dispatch:** Optional `ALERT_WEBHOOK_URL` sends non-blocking async notifications for `High` and `Critical` alerts.
+- **Frontend (`diodeguard-frontend/`):** React 18, Vite, Tailwind CSS (light & deep-navy dark theme), Recharts, `lucide-react`, React Router, local-timezone timestamps, Unidirectional Data Diode topology bar, and **Export CSV** on the Alerts page.
 - **Live Capture (`diodeguard-backend/live_agent.py`):** Scapy + Npcap/libpcap packet capture agent streaming real flow telemetry to `POST /flows/ingest`.
+- **Panel & Viva Prep:** See [`DiodeGuard_Panel_QA_Guide.pdf`](./DiodeGuard_Panel_QA_Guide.pdf) for theoretical, ML, and practical Q&A.
 
 ---
 
@@ -51,6 +65,7 @@ DiodeGuard/
 │   ├── vercel.json
 │   └── package.json
 ├── diodeguard-ml/       # dataset preparation & model training scripts
+├── DiodeGuard_Panel_QA_Guide.pdf
 ├── render.yaml          # Render backend deployment config
 └── README.md
 ```
@@ -67,7 +82,6 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-- **API & Swagger Docs:** `http://127.0.0.1:8000/docs`
 - **Default Accounts:** `admin` / `admin123` and `analyst` / `analyst123`
 
 ### 2. Frontend
@@ -88,6 +102,16 @@ $env:INGEST_API_KEY="diodeguard-live-ingest-secret-2026"
 python live_agent.py
 ```
 
+### 4. Auto-Start Live Agent on Windows Login (Optional)
+Run once in **Administrator PowerShell**:
+```powershell
+$action = New-ScheduledTaskAction -Execute "D:\Projects\DiodeGuard\diodeguard-backend\.venv\Scripts\pythonw.exe" -Argument "D:\Projects\DiodeGuard\diodeguard-backend\live_agent.py" -WorkingDirectory "D:\Projects\DiodeGuard\diodeguard-backend"
+$trigger = New-ScheduledTaskTrigger -AtLogOn
+$principal = New-ScheduledTaskPrincipal -UserId "$env:USERNAME" -LogonType Interactive -RunLevel Highest
+Register-ScheduledTask -TaskName "DiodeGuardLiveAgent" -Action $action -Trigger $trigger -Principal $principal -Force
+Start-ScheduledTask -TaskName "DiodeGuardLiveAgent"
+```
+
 ---
 
 ## Cloud Deployment (Free Tier)
@@ -95,4 +119,4 @@ python live_agent.py
 - **Backend:** Deployed on **Render** (`Root Directory: diodeguard-backend`, `Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
 - **Database:** **Neon PostgreSQL** (`DATABASE_URL` set in Render Environment Variables).
 - **Frontend:** Deployed on **Vercel** (`Root Directory: diodeguard-frontend`, `VITE_API_URL` & `VITE_WS_URL` pointing to Render).
-- **Keep-Alive:** **UptimeRobot** HTTP(S) monitor pinging `/health` (`GET`/`HEAD`) every 5 minutes.
+- **Keep-Alive:** **UptimeRobot** HTTP(S) monitor pinging `https://diodeguard-fnih.onrender.com/health` every 5 minutes.
